@@ -10,6 +10,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
+       with:
+         api-level: 34
       - name: Fetch face models into the APK
         run: bash fetch_models.sh
       - uses: gradle/actions/setup-gradle@v4
