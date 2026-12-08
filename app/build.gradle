@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.liquidlens.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.liquidlens.app"
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        // Real phones are arm64. Add 'armeabi-v7a' here for very old 32-bit devices (APK grows ~25 MB).
+        ndk { abiFilters 'arm64-v8a' }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Signed with the auto-generated debug key so the APK installs directly.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true      // NewPipeExtractor needs java.time etc. below API 33
+    }
+
+    androidResources { noCompress 'onnx' }     // keep the neural-net models memory-mappable
+
+    packaging {
+        resources { excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.kotlin_module', 'META-INF/INDEX.LIST'] }
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'org.opencv:opencv:4.10.0'                                   // SIFT, YuNet, SFace, imgproc
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.26.5'            // pure-Java yt-dlp replacement
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.4'
+}
